@@ -12,6 +12,7 @@ def register(student, course, catalog) -> tuple[bool, str]:   # (success, messag
 }
 def drop(student, course) -> tuple[bool, str]:
 def has_prereqs(student, course) -> bool:
+    
 
 def to_minute(time_str):
     hours, minutes = time_str.split(":")
