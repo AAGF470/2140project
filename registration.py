@@ -1,18 +1,61 @@
-from course import models
-from student import models
+from models import Course, Student
 
 def register(student, course, catalog) -> tuple[bool, str]:   # (success, message)
-{
-    if course in catalog:
-        return LookupError "Course doesn't exist"
+    if course not in catalog:
+        return (False, "Course doesn't exist")
+
+    if course.id in student.completed:
+        return (False, "Student has already completed this course")
+
+    if course.id in student.registered:
+        return (False, "Student is already registered for this course")
+
+    if course.enrolled >= course.capacity:
+        return (False, "Course is full")
+
+    if not has_prereqs(student, course):
+        return (False, "Student is missing prerequisites")
+
+    if student.credits + course.credits > 13:
+        return (False, "Student can't register for more than 13 credits per semester")
+
+    for other in catalog:
+        if other.id in student.registered:
+            if schedule_conflict(course, other):
+                return (False, "Schedule conflict with " + other.id)
+
+    # All checks passed: update both records
+    student.registered.append(course.id)
+    student.credits = student.credits + course.credits
+    course.enrolled = course.enrolled + 1
+
+    return (True, "Student registered for " + course.id)
     
 
     
     
-}
 def drop(student, course) -> tuple[bool, str]:
+    for stu_class in student.registered:
+        if stu_class == course.id:
+            course.enrolled -= 1
+            student.credits -= course.credits
+            student.registered.remove(stu_class)
+            return (True, stu_class + " was dropped")
+        
+    return (False, "Student is not registered for " + course.id)
+
+
 def has_prereqs(student, course) -> bool:
+    required = course.prereqs
+    done = student.completed
     
+    for require in required:
+        if require not in done:
+            return False
+
+    return True
+
+
 
 def to_minute(time_str):
     hours, minutes = time_str.split(":")
@@ -21,12 +64,12 @@ def to_minute(time_str):
 
 def schedule_conflict(course_a, course_b) -> bool:
     a_day = course_a.schedule["day"]
-    a_start = to_minutes(course_a.schedule["start"])
-    a_end = to_minutes(course_a.schedule["end"])
+    a_start = to_minute(course_a.schedule["start"])
+    a_end = to_minute(course_a.schedule["end"])
 
     b_day = course_b.schedule["day"]
-    b_start = to_minutes(course_b.schedule["start"])
-    b_end = to_minutes(course_b.schedule["end"])
+    b_start = to_minute(course_b.schedule["start"])
+    b_end = to_minute(course_b.schedule["end"])
 
     if a_day == b_day:
         if a_start < b_end and b_start < a_end:
