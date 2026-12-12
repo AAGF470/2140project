@@ -24,6 +24,9 @@ def load_courses():
         Course("ENGW100", "Expository Writing", 4, "Dr. Ortiz", 20,
                enrolled=3, schedule={"day": "Mon", "start": "11:30", "end": "12:30"},
                prereqs=[]),
+        Course("ECE450", "Robotics Systems", 4, "Dr. Alvarez", 15,
+               enrolled=3, schedule={"day": "Fri", "start": "10:00", "end": "11:30"},
+               prereqs=["ECE301", "ECE350"]),
     ]
 
 

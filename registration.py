@@ -4,25 +4,30 @@ def register(student, course, catalog) -> tuple[bool, str]:   # (success, messag
     if course not in catalog:
         return (False, "Course doesn't exist")
 
+    reasons = []
+
     if course.id in student.completed:
-        return (False, "Student has already completed this course")
+        reasons.append("Student has already completed this course")
 
     if course.id in student.registered:
-        return (False, "Student is already registered for this course")
+        reasons.append("Student is already registered for this course")
 
     if course.enrolled >= course.capacity:
-        return (False, "Course is full")
+        reasons.append("Course is full")
 
     if not has_prereqs(student, course):
-        return (False, "Student is missing prerequisites")
+        reasons.append("Student is missing prerequisites")
 
     if student.credits + course.credits > 13:
-        return (False, "Student can't register for more than 13 credits per semester")
+        reasons.append("Student can't register for more than 13 credits per semester")
 
     for other in catalog:
-        if other.id in student.registered:
+        if other.id != course.id and other.id in student.registered:
             if schedule_conflict(course, other):
-                return (False, "Schedule conflict with " + other.id)
+                reasons.append("Schedule conflict with " + other.id)
+
+    if reasons:
+        return (False, "; ".join(reasons))
 
     # All checks passed: update both records
     student.registered.append(course.id)

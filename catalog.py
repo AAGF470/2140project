@@ -1,6 +1,6 @@
 from sample_data import load_courses, load_students
 
-HEADER_FMT = "{:<8} {:<30} {:>4} {:>16} {:>6} {:>6}  {:<16}"
+HEADER_FMT = "{:<8} {:<30} {:>4} {:>16} {:>5} {:>5} {:>6}  {:<16} {:<20}"
 ROW_FMT = HEADER_FMT
 
 
@@ -9,6 +9,10 @@ def format_schedule(course):
     if not sched:
         return "TBA"
     return f"{sched['day']} {sched['start']}-{sched['end']}"
+
+
+def format_prereqs(course):
+    return ", ".join(course.prereqs) if course.prereqs else "None"
 
 
 def remaining_seats(course):
@@ -20,12 +24,13 @@ def is_full(course):
 
 
 def print_course_table(courses):
-    print(HEADER_FMT.format("ID", "Name", "Cr", "Instructor", "Cap", "Open", "Schedule"))
-    print("-" * 95)
+    print(HEADER_FMT.format("ID", "Name", "Cr", "Instructor", "Cap", "Enr", "Open", "Schedule", "Prereqs"))
+    print("-" * 115)
     for c in courses:
         tag = " [FULL]" if is_full(c) else ""
         print(ROW_FMT.format(c.id, c.name, c.credits, c.instructor,
-                              c.capacity, remaining_seats(c), format_schedule(c)) + tag)
+                              c.capacity, c.enrolled, remaining_seats(c),
+                              format_schedule(c), format_prereqs(c)) + tag)
 
 
 def find_course(catalog, course_id):
